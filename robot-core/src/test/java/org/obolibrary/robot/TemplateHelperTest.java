@@ -60,6 +60,25 @@ public class TemplateHelperTest extends CoreTest {
     assertEquals(propMatch, properties);
   }
 
+  /** Test that spaces at the beginning or end of a split delimiter are significant. */
+  @Test
+  public void testSplitAnnotationDelimitersWithSpaces() throws Exception {
+    OWLAnnotationProperty property = checker.getOWLAnnotationProperty("rdfs:label");
+    Set<OWLAnnotation> expected =
+        Sets.newHashSet(
+            dataFactory.getOWLAnnotation(property, dataFactory.getOWLLiteral("first,second")),
+            dataFactory.getOWLAnnotation(property, dataFactory.getOWLLiteral("third")));
+
+    assertEquals(
+        expected,
+        TemplateHelper.getAnnotations(
+            "", checker, "A rdfs:label SPLIT=, ", "first,second, third", 0, 0));
+    assertEquals(
+        expected,
+        TemplateHelper.getAnnotations(
+            "", checker, "A rdfs:label SPLIT= ,", "first,second ,third", 0, 0));
+  }
+
   /**
    * Tests getting various types of OWLAnnotations from strings.
    *
