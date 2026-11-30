@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Preserve leading and trailing spaces in `SPLIT` delimiters in [`template`] [#1286]
+
 ## [1.9.11] - 2026-10-01
 
 ### Added
@@ -476,6 +479,7 @@ First official release of ROBOT!
 
 [#1285]: https://github.com/ontodev/robot/pull/1285
 [#1283]: https://github.com/ontodev/robot/pull/1283
+[#1286]: https://github.com/ontodev/robot/issues/1286
 [#1281]: https://github.com/ontodev/robot/pull/1281
 [#1277]: https://github.com/ontodev/robot/pull/1277
 [#1274]: https://github.com/ontodev/robot/pull/1274
