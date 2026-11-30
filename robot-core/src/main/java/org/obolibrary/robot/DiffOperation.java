@@ -146,9 +146,15 @@ public class DiffOperation {
               new AnnotationValueShortFormProvider(
                   ontologyProvider, pm, pm, labelProperties, Collections.emptyMap());
         } else {
+          ShortFormProvider loadedLabelProvider =
+              new PreferredLanguageShortFormProvider(
+                  ontologyProvider, labelProperties, preferredLangs, pm);
           ShortFormProvider rightLabelProvider =
               new PreferredLanguageShortFormProvider(
-                  () -> Collections.singleton(ontology2), labelProperties, preferredLangs, pm);
+                  () -> Collections.singleton(ontology2),
+                  labelProperties,
+                  preferredLangs,
+                  loadedLabelProvider);
           labelProvider =
               new PreferredLanguageShortFormProvider(
                   () -> Collections.singleton(ontology1),
@@ -191,9 +197,17 @@ public class DiffOperation {
      */
     public DualOntologySetProvider(OWLOntology left, OWLOntology right) {
       append(left);
+      appendInOrder(left.getImportsClosure());
       append(right);
-      left.getOWLOntologyManager().getOntologies().forEach(this::append);
-      right.getOWLOntologyManager().getOntologies().forEach(this::append);
+      appendInOrder(right.getImportsClosure());
+      appendInOrder(left.getOWLOntologyManager().getOntologies());
+      appendInOrder(right.getOWLOntologyManager().getOntologies());
+    }
+
+    private void appendInOrder(Set<OWLOntology> candidates) {
+      candidates.stream()
+          .sorted(Comparator.comparing(OWLOntology::getOntologyID))
+          .forEach(this::append);
     }
 
     private void append(OWLOntology ontology) {
