@@ -45,7 +45,10 @@ public class ReasonCommand implements Command {
         true,
         "if specified and ontology is incoherent, dump minimal explanatory module here");
     o.addOption(
-        "s", "remove-redundant-subclass-axioms", true, "if true, remove redundant subclass axioms");
+        "s",
+        "remove-redundant-subclass-axioms",
+        true,
+        "if true, remove redundant subclass axioms (default: false when --include-indirect is enabled, true otherwise)");
     o.addOption(
         "p",
         "preserve-annotated-axioms",
@@ -181,6 +184,10 @@ public class ReasonCommand implements Command {
       if (line.hasOption(option)) {
         reasonerOptions.put(option, line.getOptionValue(option));
       }
+    }
+    if (OptionsHelper.optionIsTrue(reasonerOptions, "include-indirect")
+        && !line.hasOption("remove-redundant-subclass-axioms")) {
+      reasonerOptions.put("remove-redundant-subclass-axioms", "false");
     }
     if (reasonerOptions.get("create-new-ontology-with-annotations").equalsIgnoreCase("true")
         && reasonerOptions.get("create-new-ontology").equalsIgnoreCase("true")) {

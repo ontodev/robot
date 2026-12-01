@@ -37,7 +37,7 @@ robot reason --reasoner ELK \
 
 Finally, `reason` includes two more options to help clean the reasoned output:
 * `--exclude-duplicate-axioms`: if set to true, the axioms will not be added to the output if they exist in an import (default `false`).
-* `--remove-redundant-subclass-axioms`: if set to false, redundant axioms (those that have been asserted and were also inferred) are included in the output (default `true`).
+* `--remove-redundant-subclass-axioms` removes redundant subclass axioms from the output when set to `true`. It defaults to `true`, or to `false` when `--include-indirect` is enabled. An explicit value takes precedence.
 
 If no `--reasoner` is provided, ROBOT will default to ELK. The following other reasoner options are supported:
 
@@ -129,12 +129,12 @@ to get meaningful results:
 
 If you are only passing one axiom generator, it does not need to be surrounded by double quotes.
 
-The axioms that are generated for subclasses, class assertions, and sub-object properties can be either direct or indirect. By default, the operation will only generate direct axioms (`--include-indirect false`). It is recommended to pipe to `reduce` after to remove any redundant axioms. For example, to generate all direct and indirect superclass expressions:
+The axioms that are generated for subclasses, class assertions, and sub-object properties can be either direct or indirect. By default, the command only generates direct axioms (`--include-indirect false`). To generate and keep direct and indirect superclass expressions, use `--include-indirect true`.
 ```
-robot reason --input unreasoned.owl
-  --reasoner emr
-  --include-indirect true
-  reduce --output reasoned.owl
+robot reason --input unreasoned.owl \
+  --reasoner emr \
+  --include-indirect true \
+  --output reasoned.owl
 ```
 
 ---
