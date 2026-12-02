@@ -292,3 +292,23 @@ robot remove --select complement \
 ```
 
 so that the target set consists of the complement of all the objects, that is, nothing. The command can literally be read as “do not remove any axioms at all, but remove the oboInOwl:hasDbXref axiom annotations”.
+
+### Keeping definitions when filtering annotation properties
+
+An annotation property can appear inside an axiom for a property you want to keep. For example, the definition below has a source annotation:
+
+```ofn
+AnnotationAssertion(
+  Annotation(<https://example.test/terms/source> "A citation")
+  IAO:0000115 <https://example.test/terms/Annotated> "Annotated definition"
+)
+```
+
+Drop the source from axiom annotations first, then keep only labels, definitions, and `rdfs:isDefinedBy` among the entity annotations. Both annotated and unannotated definition literals are kept. The source property and its annotations are removed.
+
+    robot remove --input definition-annotations.ofn \
+      --select complement \
+      --drop-axiom-annotations https://example.test/terms/source \
+      remove --term rdfs:label --term IAO:0000115 --term rdfs:isDefinedBy \
+      --select complement --select annotation-properties \
+      --output results/retained-definitions.ofn
