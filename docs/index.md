@@ -36,10 +36,10 @@ The command-line tool is packaged a Java JAR file and can be run via the `robot`
 
 ### Windows
 
-1. Open Command Prompt or PowerShell and run `java -version` to check that Java 11 or later is on your PATH.
+1. Open Command Prompt or PowerShell and run `java -version` to check that Java 11 or later is on your PATH. If the command fails or reports an older version, install a supported Java version and add its `bin` folder to your PATH.
 2. Download `robot.jar` from the [latest release](https://github.com/ontodev/robot/releases/latest). To run it directly, use `java -jar "C:\path to ROBOT\robot.jar" help` with the path to your downloaded file.
 3. To use the shorter `robot` command, save the [ROBOT batch script](https://github.com/ontodev/robot/raw/master/bin/robot.bat) as `robot.bat` in the same folder as `robot.jar`. If your browser added `.txt`, rename `robot.bat.txt` to `robot.bat`. The batch script needs a folder path without spaces, such as `C:\Tools\ROBOT`.
-4. Add that folder to your [user PATH](https://docs.oracle.com/javase/tutorial/essential/environment/paths.html), open a new Command Prompt or PowerShell window, and run `robot help`.
+4. In Windows, open **Edit environment variables for your account**, edit the `Path` user variable, and add the folder. Open a new Command Prompt or PowerShell window and run `robot help`.
 
 ### Docker
 
