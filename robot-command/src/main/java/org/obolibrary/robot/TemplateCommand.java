@@ -1,6 +1,7 @@
 package org.obolibrary.robot;
 
 import java.util.*;
+import java.util.regex.Pattern;
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.Options;
 import org.semanticweb.owlapi.model.IRI;
@@ -36,6 +37,12 @@ public class TemplateCommand implements Command {
       NS
           + "MISMATCHED ROBOT HEADER mismatched template file header and external template file header";
 
+  private static final Pattern conflictMarker =
+      Pattern.compile("(?:<{7}|>{7}|[|]{7})(?:\\s.*)?|={7}");
+
+  private static final String conflictMarkerError =
+      NS + "CONFLICT MARKER ERROR unresolved Git conflict marker in row %d of %s";
+
   /** Store the command-line options for the command. */
   private Options options;
 
@@ -48,6 +55,11 @@ public class TemplateCommand implements Command {
     o.addOption("O", "ontology-iri", true, "set the output ontology IRI");
     o.addOption("V", "version-iri", true, "set the output version IRI");
     o.addOption("t", "template", true, "read template from a file");
+    o.addOption(
+        null,
+        "strict",
+        false,
+        "parse ontologies strictly and reject Git conflict markers in templates");
     o.addOption("a", "ancestors", false, "MIREOT ancestors into results");
     o.addOption("m", "merge-before", false, "merge into input ontology before any output");
     o.addOption("M", "merge-after", false, "merge into input ontology after any output");
@@ -147,13 +159,14 @@ public class TemplateCommand implements Command {
     if (templatePaths.size() == 0) {
       throw new IllegalArgumentException(missingTemplateError);
     }
+    boolean strict = line.hasOption("strict");
     Map<String, List<List<String>>> tables = new LinkedHashMap<>();
     for (String templatePath : templatePaths) {
-      tables.put(templatePath, TemplateHelper.readTable(templatePath));
-    }
-
-    for (String templatePath : templatePaths) {
-      tables.put(templatePath, TemplateHelper.readTable(templatePath));
+      List<List<String>> table = TemplateHelper.readTable(templatePath);
+      if (strict) {
+        validateConflictMarkers(templatePath, table);
+      }
+      tables.put(templatePath, table);
     }
 
     // Handle external template files.
@@ -162,6 +175,9 @@ public class TemplateCommand implements Command {
     if (externalTemplatePath.size() > 0) {
       List<List<String>> externalTemplate = new ArrayList<>();
       externalTemplate = TemplateHelper.readTable(externalTemplatePath.get(0));
+      if (strict) {
+        validateConflictMarkers(externalTemplatePath.get(0), externalTemplate);
+      }
       if (externalTemplate.size() == 0) {
         throw new IllegalArgumentException(missingRobotHeaderError);
       }
@@ -227,6 +243,21 @@ public class TemplateCommand implements Command {
     }
 
     return state;
+  }
+
+  /**
+   * Reject Git conflict markers in the first column of a parsed template row.
+   *
+   * @param path name of the source template
+   * @param table parsed template rows
+   */
+  private static void validateConflictMarkers(String path, List<List<String>> table) {
+    for (int rowIndex = 0; rowIndex < table.size(); rowIndex++) {
+      List<String> row = table.get(rowIndex);
+      if (!row.isEmpty() && conflictMarker.matcher(row.get(0)).matches()) {
+        throw new IllegalArgumentException(String.format(conflictMarkerError, rowIndex + 1, path));
+      }
+    }
   }
 
   /**
