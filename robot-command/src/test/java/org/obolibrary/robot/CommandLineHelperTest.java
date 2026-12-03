@@ -2,12 +2,21 @@ package org.obolibrary.robot;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.GZIPInputStream;
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.Options;
+import org.apache.commons.io.IOUtils;
 import org.junit.Test;
+import org.semanticweb.owlapi.model.OWLOntology;
 
 /** Tests for CommandLineHelper. */
 public class CommandLineHelperTest {
@@ -67,5 +76,31 @@ public class CommandLineHelperTest {
     IOHelper ioHelper = CommandLineHelper.getIOHelper(line);
     CommandLineHelper.getInputOntology(ioHelper, line);
     assert true;
+  }
+
+  /**
+   * Test that a .gz output without --format is written to the .gz path. See issue #1307.
+   *
+   * @throws Exception on any problem
+   */
+  @Test
+  public void testSaveCompressedOutputWithoutFormat() throws Exception {
+    File dir = Files.createTempDirectory("robot-gz").toFile();
+    File gz = new File(dir, "out.ttl.gz");
+    File plain = new File(dir, "out.ttl");
+    String[] args = {"--output", gz.getPath()};
+    Options o = CommandLineHelper.getCommonOptions();
+    o.addOption("o", "output", true, "save ontology to a file");
+    o.addOption("f", "format", true, "the format: RDFXML, OBO, etc.");
+    CommandLine line = CommandLineHelper.getCommandLine("usage", o, args);
+    IOHelper ioHelper = CommandLineHelper.getIOHelper(line);
+    OWLOntology ontology = ioHelper.loadOntology("../robot-core/src/test/resources/simple.owl");
+    CommandLineHelper.maybeSaveOutput(line, ontology);
+    assertTrue("Expected compressed output at " + gz, gz.exists());
+    assertTrue("Did not expect uncompressed output at " + plain, !plain.exists());
+    try (InputStream is = new GZIPInputStream(new FileInputStream(gz))) {
+      String content = new String(IOUtils.toByteArray(is), StandardCharsets.UTF_8);
+      assertTrue("Expected Turtle content", content.contains("@prefix"));
+    }
   }
 }

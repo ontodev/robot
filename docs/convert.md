@@ -19,9 +19,9 @@ In the following example we convert an input ontology to OBOGraphs JSON, explici
 
 ### Handling Compressed Files
 
-All ROBOT commands support [gzip](https://www.gzip.org/) format files ending with the extension `.gz`. Any of the above formats can be compressed as long as the output ends with `.gz` (format must be specified for a compressed output):
+All ROBOT commands support [gzip](https://www.gzip.org/) format files ending with the extension `.gz`. Any of the above formats can be compressed as long as the output ends with `.gz`. The format is determined by the extension before `.gz` (e.g. `.obo.gz`), or it can be declared with `--format`:
 
-	robot convert --input annotated.owl --format obo \
+	robot convert --input annotated.owl \
 	 --output results/annotated.obo.gz
 
 Gzip format files can also be used as input:
