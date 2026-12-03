@@ -699,14 +699,17 @@ public class CommandLineHelper {
 
     // Save outputs
     for (String path : getOptionValues(line, "output")) {
+      // Guess the format from the path without the .gz extension,
+      // but keep the original path so compressed output is still written to .gz
+      String formatPath = path;
+      if (formatPath.endsWith(".gz")) {
+        formatPath = formatPath.substring(0, formatPath.lastIndexOf("."));
+      }
       try {
         // maybe guess the document format
         OWLDocumentFormat thisDf = df;
         if (thisDf == null) {
-          if (path.endsWith(".gz")) {
-            path = path.substring(0, path.lastIndexOf("."));
-          }
-          String formatName = FilenameUtils.getExtension(path);
+          String formatName = FilenameUtils.getExtension(formatPath);
           thisDf = IOHelper.getFormat(formatName);
         }
         ioHelper.saveOntology(
@@ -714,7 +717,8 @@ public class CommandLineHelper {
       } catch (IllegalArgumentException e) {
         // Exception from getFormat -- invalid format
         throw new IllegalArgumentException(
-            String.format(IOHelper.invalidFormatError, path.substring(path.lastIndexOf(".") + 1)),
+            String.format(
+                IOHelper.invalidFormatError, formatPath.substring(formatPath.lastIndexOf(".") + 1)),
             e);
       }
     }
