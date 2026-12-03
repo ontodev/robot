@@ -3,9 +3,7 @@ package org.obolibrary.robot;
 import java.util.*;
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.Options;
-import org.semanticweb.owlapi.formats.RDFXMLDocumentFormat;
 import org.semanticweb.owlapi.model.IRI;
-import org.semanticweb.owlapi.model.OWLDocumentFormat;
 import org.semanticweb.owlapi.model.OWLOntology;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -183,23 +181,7 @@ public class TemplateCommand implements Command {
     OWLOntology outputOntology =
         TemplateOperation.template(inputOntology, ioHelper, tables, templateOptions);
 
-    // Keep explicitly declared template prefixes on the ontology passed to later commands.
-    List<String> prefixes = CommandLineHelper.getOptionalValues(line, "prefix");
-    if (!prefixes.isEmpty()) {
-      OWLDocumentFormat format =
-          outputOntology.getOWLOntologyManager().getOntologyFormat(outputOntology);
-      if (format == null) {
-        format = new RDFXMLDocumentFormat();
-        outputOntology.getOWLOntologyManager().setOntologyFormat(outputOntology, format);
-      }
-      if (format.isPrefixOWLOntologyFormat()) {
-        Map<String, String> context = ioHelper.getPrefixes();
-        for (String prefix : prefixes) {
-          String name = prefix.substring(0, prefix.indexOf(':')).trim();
-          format.asPrefixOWLOntologyFormat().setPrefix(name, context.get(name));
-        }
-      }
-    }
+    CommandLineHelper.retainPrefixes(line, ioHelper, outputOntology);
 
     boolean collapseImports =
         CommandLineHelper.getBooleanValue(line, "collapse-import-closure", false);
@@ -229,11 +211,13 @@ public class TemplateCommand implements Command {
     }
     if (mergeBefore) {
       MergeOperation.mergeInto(outputOntology, inputOntology, includeAnnotations, collapseImports);
+      CommandLineHelper.retainPrefixes(line, ioHelper, inputOntology);
       CommandLineHelper.maybeSaveOutput(line, inputOntology);
       state.setOntology(inputOntology);
     } else if (mergeAfter) {
       CommandLineHelper.maybeSaveOutput(line, outputOntology);
       MergeOperation.mergeInto(outputOntology, inputOntology, includeAnnotations, collapseImports);
+      CommandLineHelper.retainPrefixes(line, ioHelper, inputOntology);
       state.setOntology(inputOntology);
     } else {
       // Set ontology and version IRI
