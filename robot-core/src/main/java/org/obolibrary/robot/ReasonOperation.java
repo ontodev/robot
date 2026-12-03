@@ -140,6 +140,15 @@ public class ReasonOperation {
    */
   public static boolean isTautological(
       OWLAxiom axiom, OWLReasoner tautologyChecker, boolean structural) {
+    // Annotation axioms and annotation property declarations are never tautologies,
+    // including declarations of built-in annotation properties such as rdfs:label
+    if (axiom.isAnnotationAxiom()) {
+      return false;
+    }
+    if (axiom instanceof OWLDeclarationAxiom
+        && ((OWLDeclarationAxiom) axiom).getEntity().isOWLAnnotationProperty()) {
+      return false;
+    }
     if (structural) {
       if (axiom instanceof OWLSubClassOfAxiom) {
         OWLSubClassOfAxiom subClassOfAxiom = (OWLSubClassOfAxiom) axiom;

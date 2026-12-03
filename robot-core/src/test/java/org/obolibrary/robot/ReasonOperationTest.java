@@ -11,6 +11,7 @@ import org.junit.Test;
 import org.semanticweb.HermiT.ReasonerFactory;
 import org.semanticweb.elk.owlapi.ElkReasonerFactory;
 import org.semanticweb.owlapi.model.*;
+import org.semanticweb.owlapi.reasoner.OWLReasoner;
 import org.semanticweb.owlapi.reasoner.OWLReasonerFactory;
 import org.semanticweb.owlapi.search.EntitySearcher;
 import uk.ac.manchester.cs.jfact.JFactFactory;
@@ -176,6 +177,41 @@ public class ReasonOperationTest extends CoreTest {
         EntitySearcher.getSuperClasses(
                 dataFactory.getOWLClass(IRI.create("http://example.org/B")), input)
             .contains(dataFactory.getOWLThing()));
+  }
+
+  /**
+   * Test that annotation property declarations and annotation axioms are never tautologies,
+   * including for built-in annotation properties like rdfs:label. See issue #1308.
+   *
+   * @throws Exception on any problem
+   */
+  @Test
+  public void testAnnotationAxiomsAreNotTautologies() throws Exception {
+    OWLAnnotationProperty label = dataFactory.getRDFSLabel();
+    OWLAnnotationProperty definition =
+        dataFactory.getOWLAnnotationProperty(
+            IRI.create("http://purl.obolibrary.org/obo/IAO_0000115"));
+    OWLClass a = dataFactory.getOWLClass(IRI.create("http://example.org/A"));
+
+    OWLAxiom labelDeclaration = dataFactory.getOWLDeclarationAxiom(label);
+    OWLAxiom deprecatedDeclaration =
+        dataFactory.getOWLDeclarationAxiom(dataFactory.getOWLDeprecated());
+    OWLAxiom labelAnnotation =
+        dataFactory.getOWLAnnotationAssertionAxiom(
+            definition, label.getIRI(), dataFactory.getOWLLiteral("A human readable name"));
+    OWLAxiom thingDeclaration = dataFactory.getOWLDeclarationAxiom(dataFactory.getOWLThing());
+    OWLAxiom subClassOfThing = dataFactory.getOWLSubClassOfAxiom(a, dataFactory.getOWLThing());
+
+    OWLReasoner checker = ReasonOperation.getTautologyChecker(false);
+    for (boolean structural : new boolean[] {true, false}) {
+      OWLReasoner c = structural ? null : checker;
+      assertFalse(ReasonOperation.isTautological(labelDeclaration, c, structural));
+      assertFalse(ReasonOperation.isTautological(deprecatedDeclaration, c, structural));
+      assertFalse(ReasonOperation.isTautological(labelAnnotation, c, structural));
+      assertTrue(ReasonOperation.isTautological(thingDeclaration, c, structural));
+      assertTrue(ReasonOperation.isTautological(subClassOfThing, c, structural));
+    }
+    checker.dispose();
   }
 
   /**
