@@ -139,6 +139,17 @@ In this template, Class 5 would be a subclass of `part_of some 'Class 4'`.
 | OP:1 | owl:ObjectProperty |                | Property 1     | Class 1 | Class 2    |
 | DP:1 | owl:DataProperty   | functional     | Property 2     | Class 2 | xsd:string |
 
+For an object property whose domain can be either of two classes, parenthesize the Manchester Syntax expression in the `DOMAIN` cell.
+
+| ID   | Entity Type        | Domain         |
+| ---- | ------------------ | -------------- |
+| ID   | TYPE               | DOMAIN         |
+| EX:A | owl:Class          |                |
+| EX:B | owl:Class          |                |
+| EX:p | owl:ObjectProperty | (EX:A or EX:B) |
+
+This declares one domain axiom with the union of `EX:A` and `EX:B`. Two separate domain axioms would require each subject of the property to belong to both classes.
+
 ### Individual Template Strings
 
 If the `TYPE` is a defined class, `owl:Individual`, or `owl:NamedIndividual`, an instance will be created. If the `TYPE` does not include a defined class, that instance will have no class assertions (unless you use the `TI` template string to add an anonymous type). You may include a `SPLIT=` in `TYPE` if you wish to provide more than one class assertion for an individual.
