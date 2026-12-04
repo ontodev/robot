@@ -1,0 +1,35 @@
+Prefix(:=<https://example.test/terms#>)
+Prefix(IAO:=<http://purl.obolibrary.org/obo/IAO_>)
+Prefix(owl:=<http://www.w3.org/2002/07/owl#>)
+Prefix(rdf:=<http://www.w3.org/1999/02/22-rdf-syntax-ns#>)
+Prefix(xml:=<http://www.w3.org/XML/1998/namespace>)
+Prefix(xsd:=<http://www.w3.org/2001/XMLSchema#>)
+Prefix(rdfs:=<http://www.w3.org/2000/01/rdf-schema#>)
+
+
+Ontology(<https://example.test/terms>
+
+Declaration(Class(<https://example.test/terms/Annotated>))
+Declaration(Class(<https://example.test/terms/Plain>))
+Declaration(AnnotationProperty(<http://purl.obolibrary.org/obo/IAO_0000115>))
+
+
+############################
+#   Classes
+############################
+
+# Class: <https://example.test/terms/Annotated> (Annotated term)
+
+AnnotationAssertion(<http://purl.obolibrary.org/obo/IAO_0000115> <https://example.test/terms/Annotated> "Annotated definition")
+AnnotationAssertion(rdfs:isDefinedBy <https://example.test/terms/Annotated> <https://example.test/terms>)
+AnnotationAssertion(rdfs:label <https://example.test/terms/Annotated> "Annotated term")
+SubClassOf(<https://example.test/terms/Annotated> <https://example.test/terms/Plain>)
+
+# Class: <https://example.test/terms/Plain> (Plain term)
+
+AnnotationAssertion(<http://purl.obolibrary.org/obo/IAO_0000115> <https://example.test/terms/Plain> "Plain definition")
+AnnotationAssertion(rdfs:isDefinedBy <https://example.test/terms/Plain> <https://example.test/terms>)
+AnnotationAssertion(rdfs:label <https://example.test/terms/Plain> "Plain term")
+
+
+)
