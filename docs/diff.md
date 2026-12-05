@@ -34,6 +34,8 @@ The default "plain" output is in OWL Functional syntax with IRIs. You can includ
 
 ### Label Languages
 
+Diff output looks for labels in the left ontology and its imports first, followed by the right ontology and its imports. Language preferences apply within the selected side.
+
 When an entity has labels in more than one language, you can control which one is shown in the `pretty` format with `--label-langs-priority`, a comma-separated list of [language tags](https://www.rfc-editor.org/info/bcp47) in priority order:
 
     robot diff --left lang-left.owl \

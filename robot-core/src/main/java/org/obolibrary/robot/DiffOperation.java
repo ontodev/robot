@@ -1,6 +1,5 @@
 package org.obolibrary.robot;
 
-import com.google.common.collect.Sets;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.*;
@@ -131,9 +130,7 @@ public class DiffOperation {
       return false;
     }
 
-    OWLOntologySetProvider ontologyProvider =
-        new DualOntologySetProvider(
-            ontology1.getOWLOntologyManager(), ontology2.getOWLOntologyManager());
+    OWLOntologySetProvider ontologyProvider = new DualOntologySetProvider(ontology1, ontology2);
 
     switch (format) {
       case "plain":
@@ -145,14 +142,25 @@ public class DiffOperation {
             Collections.singletonList(OWLManager.getOWLDataFactory().getRDFSLabel());
         ShortFormProvider labelProvider;
         if (preferredLangs.isEmpty()) {
-          // No language preference: keep the pre-existing behavior exactly.
           labelProvider =
               new AnnotationValueShortFormProvider(
                   ontologyProvider, pm, pm, labelProperties, Collections.emptyMap());
         } else {
-          labelProvider =
+          ShortFormProvider loadedLabelProvider =
               new PreferredLanguageShortFormProvider(
                   ontologyProvider, labelProperties, preferredLangs, pm);
+          ShortFormProvider rightLabelProvider =
+              new PreferredLanguageShortFormProvider(
+                  () -> Collections.singleton(ontology2),
+                  labelProperties,
+                  preferredLangs,
+                  loadedLabelProvider);
+          labelProvider =
+              new PreferredLanguageShortFormProvider(
+                  () -> Collections.singleton(ontology1),
+                  labelProperties,
+                  preferredLangs,
+                  rightLabelProvider);
         }
         OBOShortenerShortFormProvider iriProvider = new OBOShortenerShortFormProvider(pm);
         DoubleShortFormProvider doubleProvider =
@@ -175,20 +183,53 @@ public class DiffOperation {
   }
 
   /** OWLOntologySetProvider for two (left and right) ontologies. */
-  private static class DualOntologySetProvider implements OWLOntologySetProvider {
+  private static class DualOntologySetProvider extends AbstractSet<OWLOntology>
+      implements OWLOntologySetProvider {
 
     private static final long serialVersionUID = -8942374248162307075L;
-    private final Set<OWLOntology> ontologies = Sets.newIdentityHashSet();
+    private final List<OWLOntology> ontologies = new ArrayList<>();
 
     /**
      * Init a new DualOntologySetProvider for a left and right ontology.
      *
-     * @param left OWLOntologySetProvider for left ontology
-     * @param right OWLOntologySetProvider for right ontology
+     * @param left left ontology
+     * @param right right ontology
      */
-    public DualOntologySetProvider(OWLOntologySetProvider left, OWLOntologySetProvider right) {
-      ontologies.addAll(left.getOntologies());
-      ontologies.addAll(right.getOntologies());
+    public DualOntologySetProvider(OWLOntology left, OWLOntology right) {
+      append(left);
+      appendInOrder(left.getImportsClosure());
+      append(right);
+      appendInOrder(right.getImportsClosure());
+      appendInOrder(left.getOWLOntologyManager().getOntologies());
+      appendInOrder(right.getOWLOntologyManager().getOntologies());
+    }
+
+    private void appendInOrder(Set<OWLOntology> candidates) {
+      candidates.stream()
+          .sorted(Comparator.comparing(OWLOntology::getOntologyID))
+          .forEach(this::append);
+    }
+
+    private void append(OWLOntology ontology) {
+      if (!contains(ontology)) {
+        ontologies.add(ontology);
+      }
+    }
+
+    @Override
+    public boolean contains(Object ontology) {
+      return ontologies.stream().anyMatch(candidate -> candidate == ontology);
+    }
+
+    @Nonnull
+    @Override
+    public Iterator<OWLOntology> iterator() {
+      return Collections.unmodifiableList(ontologies).iterator();
+    }
+
+    @Override
+    public int size() {
+      return ontologies.size();
     }
 
     /**
@@ -199,7 +240,7 @@ public class DiffOperation {
     @Nonnull
     @Override
     public Set<OWLOntology> getOntologies() {
-      return Collections.unmodifiableSet(ontologies);
+      return Collections.unmodifiableSet(this);
     }
   }
 

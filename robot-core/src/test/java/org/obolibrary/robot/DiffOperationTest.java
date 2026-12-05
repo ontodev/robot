@@ -19,6 +19,97 @@ public class DiffOperationTest extends CoreTest {
   /** Logger. */
   private static final Logger logger = LoggerFactory.getLogger(DiffOperationTest.class);
 
+  /** Check that labels come from the left ontology, including with a language preference. */
+  @Test
+  public void testLeftLabelsWithRightFallback() throws Exception {
+    OWLDataFactory factory = OWLManager.getOWLDataFactory();
+    OWLOntologyManager leftManager = OWLManager.createOWLOntologyManager();
+    OWLOntologyManager rightManager = OWLManager.createOWLOntologyManager();
+    IRI ontologyIri = IRI.create("http://example.org/ontology");
+    OWLOntology left = leftManager.createOntology(ontologyIri);
+    OWLOntology right = rightManager.createOntology(ontologyIri);
+
+    OWLClass parent = factory.getOWLClass(IRI.create("http://example.org/parent"));
+    OWLClass child = factory.getOWLClass(IRI.create("http://example.org/child"));
+    OWLAnnotationProperty label = factory.getRDFSLabel();
+    leftManager.addAxiom(
+        left,
+        factory.getOWLAnnotationAssertionAxiom(
+            label, parent.getIRI(), factory.getOWLLiteral("left label", "en")));
+    rightManager.addAxiom(
+        right,
+        factory.getOWLAnnotationAssertionAxiom(
+            label, parent.getIRI(), factory.getOWLLiteral("right label", "de")));
+    rightManager.addAxiom(
+        right,
+        factory.getOWLAnnotationAssertionAxiom(
+            label, child.getIRI(), factory.getOWLLiteral("right only", "en")));
+    rightManager.addAxiom(right, factory.getOWLSubClassOfAxiom(child, parent));
+
+    for (Map<String, String> options :
+        List.of(
+            Map.of("format", "pretty"),
+            Map.of("format", "pretty", LanguagePreference.OPTION_NAME, "de"))) {
+      StringWriter output = new StringWriter();
+      DiffOperation.compare(left, right, new IOHelper(), output, options);
+      assertTrue(output.toString(), output.toString().contains("[left label]"));
+      assertTrue(output.toString(), output.toString().contains("[right only]"));
+      assertFalse(output.toString(), output.toString().contains("[right label]"));
+
+      StringWriter reversed = new StringWriter();
+      DiffOperation.compare(right, left, new IOHelper(), reversed, options);
+      assertTrue(reversed.toString(), reversed.toString().contains("[right label]"));
+    }
+
+    StringWriter markdown = new StringWriter();
+    DiffOperation.compare(left, right, new IOHelper(), markdown, Map.of("format", "markdown"));
+    assertTrue(markdown.toString(), markdown.toString().contains("### left label"));
+  }
+
+  /** Check left imports precede direct right labels even in a shared manager. */
+  @Test
+  public void testImportedLabelsTakeLeftPrecedence() throws Exception {
+    OWLOntologyManager manager = OWLManager.createOWLOntologyManager();
+    OWLDataFactory factory = manager.getOWLDataFactory();
+    IRI importIri = IRI.create("http://example.org/imported");
+    OWLOntology imported = manager.createOntology(importIri);
+    OWLOntology left = manager.createOntology(IRI.create("http://example.org/left"));
+    OWLOntology right = manager.createOntology(IRI.create("http://example.org/right"));
+    OWLOntology other = manager.createOntology(IRI.create("http://example.org/loaded"));
+    manager.applyChange(new AddImport(left, factory.getOWLImportsDeclaration(importIri)));
+
+    OWLClass parent = factory.getOWLClass(IRI.create("http://example.org/imported-parent"));
+    OWLClass child = factory.getOWLClass(IRI.create("http://example.org/imported-child"));
+    OWLAnnotationProperty label = factory.getRDFSLabel();
+    manager.addAxiom(
+        imported,
+        factory.getOWLAnnotationAssertionAxiom(
+            label, parent.getIRI(), factory.getOWLLiteral("left import", "en")));
+    manager.addAxiom(
+        right,
+        factory.getOWLAnnotationAssertionAxiom(
+            label, parent.getIRI(), factory.getOWLLiteral("right direct", "de")));
+    manager.addAxiom(
+        other,
+        factory.getOWLAnnotationAssertionAxiom(
+            label, child.getIRI(), factory.getOWLLiteral("loaded fallback", "de")));
+    manager.addAxiom(right, factory.getOWLSubClassOfAxiom(child, parent));
+
+    for (Map<String, String> options :
+        List.of(
+            Map.of("format", "pretty"),
+            Map.of("format", "pretty", LanguagePreference.OPTION_NAME, "de"))) {
+      StringWriter output = new StringWriter();
+      DiffOperation.compare(left, right, new IOHelper(), output, options);
+      assertTrue(output.toString(), output.toString().contains("[left import]"));
+      assertTrue(output.toString(), output.toString().contains("[loaded fallback]"));
+
+      StringWriter reversed = new StringWriter();
+      DiffOperation.compare(right, left, new IOHelper(), reversed, options);
+      assertTrue(reversed.toString(), reversed.toString().contains("[right direct]"));
+    }
+  }
+
   /**
    * Compare one ontology to itself.
    *
