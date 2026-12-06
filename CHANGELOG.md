@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Keep indirect subclass axioms in [`reason`] when `--include-indirect` is enabled and `--remove-redundant-subclass-axioms` is omitted [#1259]
+
 ## [1.9.11] - 2026-10-01
 
 ### Added
@@ -482,6 +485,7 @@ First official release of ROBOT!
 [#1273]: https://github.com/ontodev/robot/pull/1273
 [#1268]: https://github.com/ontodev/robot/issues/1268
 [#1267]: https://github.com/ontodev/robot/pull/1267
+[#1259]: https://github.com/ontodev/robot/issues/1259
 [#1252]: https://github.com/ontodev/robot/pull/1252
 [#1251]: https://github.com/ontodev/robot/pull/1251
 [#1249]: https://github.com/ontodev/robot/pull/1249
