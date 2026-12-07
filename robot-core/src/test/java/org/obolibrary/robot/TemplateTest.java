@@ -3,6 +3,7 @@ package org.obolibrary.robot;
 import static org.junit.Assert.assertEquals;
 
 import com.google.common.collect.Lists;
+import java.io.StringReader;
 import java.util.*;
 import org.junit.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
@@ -16,6 +17,27 @@ import org.semanticweb.owlapi.search.EntitySearcher;
  * @author <a href="mailto:rctauber@gmail.com">Becky Tauber</a>
  */
 public class TemplateTest extends CoreTest {
+
+  /**
+   * Test that a TSV delimiter can include a trailing space.
+   *
+   * @throws Exception if the template cannot be read
+   */
+  @Test
+  public void testTemplateSplitWithTrailingSpace() throws Exception {
+    String table =
+        "Identifier\tNotes\nID\tA rdfs:comment SPLIT=, \nhttps://example.org/term\tfirst,second, third\n";
+    Template template = new Template("notes.tsv", TemplateHelper.readTSV(new StringReader(table)));
+    OWLOntology result =
+        template.generateOutputOntology("https://example.org/template", false, null);
+
+    Set<String> comments = new HashSet<>();
+    for (OWLAnnotationAssertionAxiom annotation :
+        result.getAnnotationAssertionAxioms(IRI.create("https://example.org/term"))) {
+      comments.add(((OWLLiteral) annotation.getValue()).getLiteral());
+    }
+    assertEquals(Set.of("first,second", "third"), comments);
+  }
 
   /**
    * Test legacy templating.

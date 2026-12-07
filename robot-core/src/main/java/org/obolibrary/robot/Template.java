@@ -505,7 +505,7 @@ public class Template {
         // Entity type
         typeColumn = column;
         if (template.contains("SPLIT=")) {
-          typeSplit = template.substring(template.indexOf("SPLIT=") + 6);
+          typeSplit = TemplateHelper.getSplit(templates.get(column));
         }
       } else if (template.startsWith("CLASS_TYPE")) {
         // Class expression type
@@ -532,7 +532,7 @@ public class Template {
         // Property characteristic
         characteristicColumn = column;
         if (template.contains("SPLIT=")) {
-          characteristicSplit = template.substring(template.indexOf("SPLIT=") + 6);
+          characteristicSplit = TemplateHelper.getSplit(templates.get(column));
         }
       }
     }
@@ -1373,10 +1373,7 @@ public class Template {
         continue;
       }
 
-      String split = null;
-      if (template.contains("SPLIT=")) {
-        split = template.substring(template.indexOf("SPLIT=") + 6).trim();
-      }
+      String split = TemplateHelper.getSplit(template);
 
       if (template.startsWith("A") || template.startsWith("LABEL")) {
         // Handle annotations
@@ -1636,10 +1633,7 @@ public class Template {
       }
 
       // Maybe get the split character
-      String split = null;
-      if (template.contains("SPLIT=")) {
-        split = template.substring(template.indexOf("SPLIT=") + 6).trim();
-      }
+      String split = TemplateHelper.getSplit(template);
 
       if (template.startsWith("A") || template.startsWith("LABEL")) {
         // Handle annotations
@@ -1852,9 +1846,8 @@ public class Template {
 
     for (int column = 0; column < templates.size(); column++) {
       String template = templates.get(column);
-      String split = null;
-      if (template.contains("SPLIT=")) {
-        split = template.substring(template.indexOf("SPLIT=") + 6).trim();
+      String split = TemplateHelper.getSplit(template);
+      if (split != null) {
         template = template.substring(0, template.indexOf("SPLIT=")).trim();
       }
 

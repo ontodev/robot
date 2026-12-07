@@ -1315,14 +1315,15 @@ public class TemplateHelper {
   }
 
   /**
-   * Given a tempalte string, return the split character if it exists.
+   * Given a template string, return the literal split delimiter if it exists.
    *
    * @param template template string
-   * @return split character or null
+   * @return split delimiter or null
    */
-  private static String getSplit(String template) {
+  static String getSplit(String template) {
     if (template.contains("SPLIT=")) {
-      return template.substring(template.indexOf("SPLIT=") + 6).trim();
+      String delimiter = template.substring(template.indexOf("SPLIT=") + 6);
+      return delimiter.trim().isEmpty() ? "" : delimiter;
     }
     return null;
   }
