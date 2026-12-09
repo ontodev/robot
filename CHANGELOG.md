@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Reject unresolved merge-conflict markers in main and external templates when strict mode is enabled. [#1279](https://github.com/ontodev/robot/issues/1279)
+
 ## [1.9.11] - 2026-10-01
 
 ### Added

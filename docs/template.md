@@ -8,8 +8,9 @@
     2. [Class Template Strings](#class-template-strings)
     3. [Property Template Strings](#property-template-strings)
     4. [Individual Template Strings](#individual-template-strings)
-3. [Merging (`--merge-before`, `--merge-after`)](#merging)
-4. [Examples](#examples)
+3. [Checking for merge conflicts](#checking-for-merge-conflicts)
+4. [Merging (`--merge-before`, `--merge-after`)](#merging)
+5. [Examples](#examples)
 
 ## Overview
 
@@ -160,6 +161,10 @@ If the `TYPE` is a defined class, `owl:Individual`, or `owl:NamedIndividual`, an
 
 <!-- ### Datatype Template Strings -->
 
+## Checking for merge conflicts
+
+Use `robot template --strict` to fail before processing a template if a row starts with an unresolved Git conflict marker. This applies to both the main template and an external template header. Marker-like text in other columns, including annotation text, is still accepted. The flag also enables strict parsing for any input ontology. Without it, templates use the existing permissive parsing behavior.
+
 ## Merging
 
 The `template` command has three options for merging, which are especially useful when chaining commands. First some terminology:
@@ -284,6 +289,10 @@ A class row may only use one of: `subclass`, `equivalent`, and `disjoint`. To ad
 
 Each column that has a template string in row two must have a header string in row one. It is OK to have a header string with no template string.
 
+### Conflict Marker Error
+
+Resolve all Git merge conflicts in the indicated template. The error gives the input filename and parsed row number.
+
 ### Data Property Characteristic Error
 
 The only valid `CHARACTERISTIC` value for a data property is `functional`. Other types of property characteristics for data properties are not supported in OWL.
@@ -380,4 +389,3 @@ An invalid `CHARACTERISTIC` value was passed. If you are providing multiple char
 ### Unknown Template Error
 
 Valid template strings are limited to the [described above](#template-strings). If a different template string is provided, this error message will be returned.
-
