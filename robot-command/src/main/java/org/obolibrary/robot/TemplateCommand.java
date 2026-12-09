@@ -181,6 +181,8 @@ public class TemplateCommand implements Command {
     OWLOntology outputOntology =
         TemplateOperation.template(inputOntology, ioHelper, tables, templateOptions);
 
+    CommandLineHelper.retainPrefixes(line, ioHelper, outputOntology);
+
     boolean collapseImports =
         CommandLineHelper.getBooleanValue(line, "collapse-import-closure", false);
     boolean includeAnnotations =
@@ -209,11 +211,13 @@ public class TemplateCommand implements Command {
     }
     if (mergeBefore) {
       MergeOperation.mergeInto(outputOntology, inputOntology, includeAnnotations, collapseImports);
+      CommandLineHelper.retainPrefixes(line, ioHelper, inputOntology);
       CommandLineHelper.maybeSaveOutput(line, inputOntology);
       state.setOntology(inputOntology);
     } else if (mergeAfter) {
       CommandLineHelper.maybeSaveOutput(line, outputOntology);
       MergeOperation.mergeInto(outputOntology, inputOntology, includeAnnotations, collapseImports);
+      CommandLineHelper.retainPrefixes(line, ioHelper, inputOntology);
       state.setOntology(inputOntology);
     } else {
       // Set ontology and version IRI

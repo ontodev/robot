@@ -139,6 +139,7 @@ public class ConvertCommand implements Command {
       throw new IllegalArgumentException(multipleOutputsError);
     }
 
+    CommandLineHelper.retainPrefixes(line, ioHelper, ontology);
     CommandLineHelper.maybeSaveOutput(line, ontology);
     return state;
   }

@@ -21,6 +21,7 @@ import org.apache.commons.io.filefilter.WildcardFileFilter;
 import org.geneontology.reasoner.ExpressionMaterializingReasonerFactory;
 import org.geneontology.whelk.owlapi.WhelkOWLReasonerFactory;
 import org.semanticweb.elk.owlapi.ElkReasonerFactory;
+import org.semanticweb.owlapi.formats.RDFXMLDocumentFormat;
 import org.semanticweb.owlapi.model.*;
 import org.semanticweb.owlapi.reasoner.OWLReasonerFactory;
 import org.slf4j.LoggerFactory;
@@ -735,6 +736,40 @@ public class CommandLineHelper {
       throw new IllegalArgumentException(String.format(invalidIRIError, field, term));
     }
     return iri;
+  }
+
+  /**
+   * Retain explicitly configured prefixes on the ontology format for subsequent commands.
+   *
+   * @param line parsed command line
+   * @param ioHelper context containing the resolved prefixes
+   * @param ontology ontology being saved or passed to the next command
+   * @throws IOException if a configured prefix file cannot be read
+   */
+  static void retainPrefixes(CommandLine line, IOHelper ioHelper, OWLOntology ontology)
+      throws IOException {
+    Map<String, String> context = ioHelper.getPrefixes();
+    Set<String> names = new LinkedHashSet<>(getAddPrefixes(line).keySet());
+    if (line.hasOption("prefixes")) {
+      names.addAll(context.keySet());
+    }
+    for (String definition : getOptionalValues(line, "prefix")) {
+      names.add(definition.substring(0, definition.indexOf(':')).trim());
+    }
+    names.retainAll(context.keySet());
+    if (names.isEmpty()) {
+      return;
+    }
+
+    OWLOntologyManager manager = ontology.getOWLOntologyManager();
+    OWLDocumentFormat format = manager.getOntologyFormat(ontology);
+    if (format == null || !format.isPrefixOWLOntologyFormat()) {
+      format = new RDFXMLDocumentFormat();
+      manager.setOntologyFormat(ontology, format);
+    }
+    for (String name : names) {
+      format.asPrefixOWLOntologyFormat().setPrefix(name + ":", context.get(name));
+    }
   }
 
   /**
