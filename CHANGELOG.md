@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- Clarify Java installation and user PATH setup on Windows, including direct Java invocation. [#1054](https://github.com/ontodev/robot/issues/1054)
+
 ## [1.9.11] - 2026-10-01
 
 ### Added

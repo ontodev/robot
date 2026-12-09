@@ -36,18 +36,10 @@ The command-line tool is packaged a Java JAR file and can be run via the `robot`
 
 ### Windows
 
-1. Download the `robot.jar` file from the [latest release](https://github.com/ontodev/robot/releases/latest).
-2. Save the [ROBOT batch script](https://github.com/ontodev/robot/raw/master/bin/robot.bat).
-    - Make sure this is saved as `.bat` and not `.bat.txt`
-    - OR in [PowerShell](https://learn.microsoft.com/powershell/), run `"java %ROBOT_JAVA_ARGS% -jar %~dp0robot.jar %*" | out-file robot.bat -encoding utf8` in the same directory as `robot.jar` to create the batch script.
-    - Note that the above command requires PowerShell version 6 or later: previous versions will write a Unicode byte order mark (BOM) to the file, which breaks the command.
-3. Put both files on your [system PATH](https://en.wikipedia.org/wiki/PATH_(variable)) in the same directory.
-    - this could be `C:\Windows\`
-    - OR [update your PATH](https://docs.oracle.com/javase/tutorial/essential/environment/paths.html) to include the new directory.
-4. Make sure `robot.bat` is executable by running `icacls robot.bat /grant Users:RX /T` from the command prompt in the same directory.
-5. Now you should be able to run ROBOT from a command line:
-
-        robot help
+1. Open Command Prompt or PowerShell and run `java -version` to check that Java 11 or later is on your PATH. If the command fails or reports an older version, install a supported Java version and add its `bin` folder to your PATH.
+2. Download `robot.jar` from the [latest release](https://github.com/ontodev/robot/releases/latest). To run it directly, use `java -jar "C:\path to ROBOT\robot.jar" help` with the path to your downloaded file.
+3. To use the shorter `robot` command, save the [ROBOT batch script](https://github.com/ontodev/robot/raw/master/bin/robot.bat) as `robot.bat` in the same folder as `robot.jar`. If your browser added `.txt`, rename `robot.bat.txt` to `robot.bat`. The batch script needs a folder path without spaces, such as `C:\Tools\ROBOT`.
+4. In Windows, open **Edit environment variables for your account**, edit the `Path` user variable, and add the folder. Open a new Command Prompt or PowerShell window and run `robot help`.
 
 ### Docker
 
