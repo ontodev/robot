@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- Show how to define one object-property domain using a union expression in templates. [#1047](https://github.com/ontodev/robot/issues/1047)
+
 ## [1.9.11] - 2026-10-01
 
 ### Added
